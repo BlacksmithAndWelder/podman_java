@@ -1,0 +1,40 @@
+FROM docker.io/alpine:latest
+
+RUN apk add --no-cache neovim git openjdk17-jre nodejs npm curl wget
+RUN adduser -D -u 1000 developer
+USER developer
+WORKDIR /home/developer
+
+RUN git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
+
+# Configuração do TabNine
+RUN mkdir -p ~/.config/nvim/lua/plugins
+RUN echo 'return {' > ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '  {' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '    "codota/tabnine-nvim",' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '    build = "./dl_binaries.sh",' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '    config = function()' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '      require("tabnine").setup({' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        disable_auto_comment = true,' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        accept_keymap = "<C-Y>",' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        dismiss_keymap = "<C-N>",' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        debounce_ms = 800,' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        exclude_filetypes = {"TelescopePrompt", "NvimTree"},' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '        log_file_path = nil,' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '      })' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '    end,' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '  }' >> ~/.config/nvim/lua/plugins/tabnine.lua
+RUN echo '}' >> ~/.config/nvim/lua/plugins/tabnine.lua
+
+# Java
+RUN echo 'return {{ "mfussenegger/nvim-jdtls", ft = "java" }}' > ~/.config/nvim/lua/plugins/java.lua
+
+# Mason
+RUN mkdir -p ~/.config/nvim/lua/config
+RUN echo 'return function() require("mason").setup() require("mason-lspconfig").setup({ensure_installed = {"jdtls"}}) end' > ~/.config/nvim/lua/config/mason.lua
+
+# Inicializar AstroVim (instala TabNine automaticamente)
+RUN nvim --headless -c "MasonInstall jdtls" -c "quitall" 2>/dev/null || true
+
+WORKDIR /workspace
+CMD ["nvim"]

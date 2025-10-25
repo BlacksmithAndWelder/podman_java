@@ -1,0 +1,20 @@
+FROM docker.io/alpine:latest
+
+# Instalar ferramentas de build Java
+RUN apk add --no-cache \
+    openjdk17 \
+    maven \
+    gradle \
+    git \
+    bash
+
+# Criar usuário
+RUN adduser -D -u 1000 developer
+
+USER developer
+WORKDIR /workspace
+
+# Configurar cache directories
+RUN mkdir -p ~/.m2 ~/.gradle
+
+CMD ["/bin/bash"]

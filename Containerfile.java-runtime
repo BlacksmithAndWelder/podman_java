@@ -1,0 +1,15 @@
+FROM docker.io/alpine:latest
+
+# Instalar apenas JRE + ferramentas úteis para runtime
+RUN apk add --no-cache \
+    openjdk17-jre \
+    bash \
+    curl
+
+# Criar usuário
+RUN adduser -D -u 1000 developer
+
+USER developer
+WORKDIR /app
+
+CMD ["/bin/bash"]
